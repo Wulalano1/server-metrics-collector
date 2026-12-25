@@ -1,6 +1,6 @@
-# grey 服务端口探针（开箱即用）
+# grey 服务端口探针
 
-整个目录拷到 grey 服务器，**推送地址与 Token 已预填，开箱可跑**。
+首次安装前在当前环境目录执行 `install -m 0600 collector.env.example collector.env`，填写与运维平台一致的 `METRICS_PUSH_TOKEN`。已有配置请保留。
 
 脚本每次运行通过 `ss -tlnH` **自动发现本机所有 TCP 监听端口**并探针。可在 ops 平台或 `PROBE_PORTS` 中**额外指定**端口（可不在监听列表中），与自动发现合并去重。
 
@@ -13,8 +13,8 @@ sudo ./install.sh
 手动试推：
 
 ```bash
-/opt/service-health-probe/collector.sh --dry-run
-/opt/service-health-probe/collector.sh
+./collector.sh --dry-run
+./collector.sh
 ```
 
 日志：`sudo journalctl -u service-health-probe -f`

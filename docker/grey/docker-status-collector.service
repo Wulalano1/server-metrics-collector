@@ -5,6 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+DynamicUser=yes
+NoNewPrivileges=yes
+SupplementaryGroups=docker
+LoadCredential=collector.env:/opt/docker-status-collector/collector.env
+Environment=DOCKER_COLLECTOR_ENV=%d/collector.env
 WorkingDirectory=/opt/docker-status-collector
 ExecStart=/opt/docker-status-collector/collector.sh --loop
 Restart=always

@@ -54,7 +54,7 @@ probe_tcp() {
   local host=$1 port=$2
   local start end elapsed
   start=$(now_ms)
-  if timeout "$PROBE_TIMEOUT" bash -c "exec 3<>/dev/tcp/${host}/${port}" 2>/dev/null; then
+  if timeout "$PROBE_TIMEOUT" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$host" "$port" 2>/dev/null; then
     exec 3>&- 2>/dev/null || true
     end=$(now_ms)
     elapsed=$((end - start))
@@ -233,8 +233,8 @@ list_ports_from_env() {
 split_manual_targets() {
   local raw=${PROBE_TARGETS:?}
   raw=$(printf '%s' "$raw" | tr -d '\n\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-  raw=${raw#\[}
-  raw=${raw%\]}
+  raw=${raw#'['}
+  raw=${raw%']'}
 
   local rest="$raw" chunk
   while [[ -n "$rest" ]]; do
@@ -248,8 +248,8 @@ split_manual_targets() {
     fi
     chunk=$(printf '%s' "$chunk" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
     [[ -z "$chunk" ]] && continue
-    [[ "$chunk" != \{* ]] && chunk="{${chunk}"
-    [[ "$chunk" != *\} ]] && chunk="${chunk}}"
+    [[ "$chunk" != '{'* ]] && chunk="{${chunk}"
+    [[ "$chunk" != *'}' ]] && chunk="${chunk}}"
     printf '%s\n' "$chunk"
   done
 }
@@ -285,8 +285,8 @@ try_fetch_ops_probe_targets() {
   while IFS= read -r item; do
     [[ -z "$item" ]] && continue
     item=$(printf '%s' "$item" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-    [[ "$item" != \{* ]] && item="{${item}"
-    [[ "$item" != *\} ]] && item="${item}}"
+    [[ "$item" != '{'* ]] && item="{${item}"
+    [[ "$item" != *'}' ]] && item="${item}}"
     printf '%s\n' "$item"
     count=$((count + 1))
   done < <(grep -oE '\{"service_id"[^{}]*\}' "$body_file" 2>/dev/null || true)

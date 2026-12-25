@@ -5,6 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+DynamicUser=yes
+NoNewPrivileges=yes
+LoadCredential=collector.env:/opt/service-health-probe/collector.env
+Environment=SERVICE_HEALTH_COLLECTOR_ENV=%d/collector.env
 WorkingDirectory=/opt/service-health-probe
 ExecStart=/opt/service-health-probe/collector.sh --loop
 Restart=always

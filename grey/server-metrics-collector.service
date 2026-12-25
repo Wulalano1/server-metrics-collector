@@ -5,6 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+DynamicUser=yes
+NoNewPrivileges=yes
+LoadCredential=collector.env:/opt/server-metrics-collector/collector.env
+Environment=SERVER_METRICS_ENV=%d/collector.env
 WorkingDirectory=/opt/server-metrics-collector
 ExecStart=/opt/server-metrics-collector/collector.sh --loop
 Restart=always

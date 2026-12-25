@@ -2,7 +2,18 @@
 
 运维平台宿主机采集脚本，推送到 `ops-api.dev.iannil.net`。
 
-**开箱即用**：`collector.env` 已预填 Token 与环境，部署无需改配置。
+## 安装前准备
+
+在对应环境目录下执行以下步骤。已有 `collector.env` 时请直接编辑，避免覆盖。
+
+```bash
+install -m 0600 collector.env.example collector.env
+# 在本机编辑 collector.env，填写与 ops-api 一致的 METRICS_PUSH_TOKEN
+```
+
+配置由 Bash 读取，只使用可信文件。配置和令牌不要提交。旧版曾把推送令牌写入仓库，升级时请同时轮换服务端和所有采集器的令牌。
+
+服务需要 systemd 247 或以上版本，通过 `LoadCredential` 将仅 root 可读的配置交给动态用户。重新安装会重启对应服务，使用新配置。Docker 状态采集还要求宿主机的 Docker 套接字允许 `docker` 组访问，该组具备主机管理权限。其他采集服务无需加入此组。
 
 ## 仓库结构
 
@@ -25,6 +36,7 @@ service-health/production/→ 服务端口探针
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/staging
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -34,6 +46,7 @@ sudo ./install.sh
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/grey
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -41,7 +54,7 @@ sudo ./install.sh
 ### 验证
 
 ```bash
-/opt/server-metrics-collector/collector.sh
+./collector.sh
 sudo journalctl -u server-metrics-collector -f
 ```
 
@@ -56,6 +69,7 @@ sudo journalctl -u server-metrics-collector -f
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/docker/staging
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -65,6 +79,7 @@ sudo ./install.sh
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/docker/grey
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -72,8 +87,8 @@ sudo ./install.sh
 ### 验证
 
 ```bash
-/opt/docker-status-collector/collector.sh --dry-run
-/opt/docker-status-collector/collector.sh
+./collector.sh --dry-run
+./collector.sh
 sudo journalctl -u docker-status-collector -f
 ```
 
@@ -86,7 +101,7 @@ ops-api 容器 `.env` 需有：
 ```env
 OPS_DB_HOST=...
 OPS_DB_DATABASE=ops_platform
-METRICS_PUSH_TOKEN=ops-metrics-push-iannil-2026
+METRICS_PUSH_TOKEN=<从安全渠道配置的新令牌>
 DOCKER_MONITOR_ENABLED=true
 ```
 
@@ -113,6 +128,7 @@ DOCKER_MONITOR_ENABLED=true
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/service-health/staging
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -122,6 +138,7 @@ sudo ./install.sh
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/service-health/grey
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -131,6 +148,7 @@ sudo ./install.sh
 ```bash
 git clone https://github.com/Wulalano1/server-metrics-collector.git /opt/server-metrics-collector-repo
 cd /opt/server-metrics-collector-repo/service-health/production
+# 首次安装请先按「安装前准备」创建并编辑本目录的 collector.env
 chmod +x install.sh collector.sh
 sudo ./install.sh
 ```
@@ -138,8 +156,8 @@ sudo ./install.sh
 ### 验证
 
 ```bash
-/opt/service-health-probe/collector.sh --dry-run
-/opt/service-health-probe/collector.sh
+./collector.sh --dry-run
+./collector.sh
 sudo journalctl -u service-health-probe -f
 ```
 
